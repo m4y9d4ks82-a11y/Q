@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>رسالة سرية</title>
+<meta name="claude:search" content="صفحة رسالة سرية بالعربي تنفتح برمز من ثمانية أرقام يمثل تاريخاً. خلفية داكنة بنجوم وكرة ذهبية ولوحة أرقام. رسالة هدية أو تهنئة بقفل.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Amiri&display=swap">
+<style>
+/* single dark look: orb, prompt, code slots, keypad */
+:root{color-scheme:dark;--bg:#3a0d1f;--ink:#f6eede;--mute:#e3c3c4;--gold:#d9b26a;--key:#51162c;--line:#874058}
+body{background:var(--bg);color:var(--ink);font-family:Amiri,serif;min-height:100vh}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:420px;margin:0 auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center}
+.orb{width:110px;height:110px;margin:8px auto 18px;border-radius:50%;background:radial-gradient(circle,#fff4d6 0,#d9b26a 18%,#6d4c25 45%,transparent 70%);animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.12);filter:brightness(1.2)}}
+h1{font:700 2.3rem 'Aref Ruqaa',Amiri,serif;margin:0}
+p{margin:4px 0;color:var(--mute);font-size:1.15rem}
+#slots{direction:ltr;display:flex;justify-content:center;gap:6px;margin:22px 0 6px}
+#slots span{width:28px;height:40px;border-bottom:2px solid var(--line);font:600 1.5rem system-ui;line-height:40px;color:var(--ink)}
+#slots span:nth-child(2),#slots span:nth-child(4){margin-right:10px}
+#slots span.on{border-color:var(--gold)}
+#msg{min-height:1.8em;color:#ffb4a8}
+#pad{direction:ltr;display:grid;grid-template-columns:repeat(3,72px);justify-content:center;gap:14px 24px;margin-top:10px}
+button{font:600 1.5rem system-ui;color:var(--ink);background:var(--key);border:1px solid var(--line);border-radius:50%;width:72px;height:72px;cursor:pointer;touch-action:manipulation}
+button:active{background:#7a2a45}
+button:focus-visible{outline:2px solid var(--gold)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#letter{margin-top:10px}
+#letter h1{color:var(--gold);margin-bottom:18px}
+#letter p{color:var(--ink);font-size:1.4rem;line-height:2;animation:rise .9s both}
+#again{width:auto;height:auto;border-radius:99px;padding:8px 26px;margin-top:26px;font:1.1rem Amiri,serif}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main dir="rtl" lang="ar">
+  <div class="orb"></div>
+  <section id="lock">
+    <h1>اكتب الرمز</h1>
+    <p>من اليوم اللي بدينا فيه إلى ما له نهاية</p>
+    <div id="slots" aria-live="polite"></div>
+    <p id="msg" role="status"></p>
+    <div id="pad"></div>
+  </section>
+  <section id="letter" hidden></section>
+  <footer style="margin-top:32px;color:var(--mute);font-size:1rem">جميع الحقوق محفوظة لـ <bdi>Fahad</bdi></footer>
+</main>
+<script>
+// ===== عدّل هنا =====
+const CODES = ["29021429","14290229"]; // 29-02-1429 بالترتيبين
+const TITLE = "إلى محبوبي ضحيه";
+const LINES = ["ضحيه أحبك قوه،","وعسى سنيني كلها معاك يا محبوبي،","والله يديمك لي السنين كلها،","وعسى الله لا يحرمني منك يا محبوبي.","من محبوبك"];
+// ====================
+const $ = id => document.getElementById(id);
+let v = "", busy = false;
+for (let i=0;i<8;i++) $("slots").appendChild(document.createElement("span"));
+function draw(){[...$("slots").children].forEach((s,i)=>{s.textContent=v[i]||"·";s.className=i===v.length?"on":""})}
+function press(k){
+  if(busy || !$("letter").hidden) return;
+  $("msg").textContent="";
+  if(k==="del") v=v.slice(0,-1); else if(v.length<8) v+=k;
+  draw();
+  if(v.length===8){
+    busy=true;
+    setTimeout(()=>{
+      if(CODES.includes(v)) open_();
+      else{
+        $("msg").textContent="مو هذا التاريخ، جرّب مرة ثانية";
+        $("slots").classList.add("shake");
+        setTimeout(()=>$("slots").classList.remove("shake"),400);
+        v="";draw();
+      }
+      busy=false;
+    },300);
+  }
+}
+function open_(){
+  const L=$("letter"); L.textContent="";
+  const h=document.createElement("h1"); h.textContent=TITLE; L.appendChild(h);
+  LINES.forEach((t,i)=>{const p=document.createElement("p");p.textContent=t;p.style.animationDelay=(.4+i*.8)+"s";L.appendChild(p)});
+  const b=document.createElement("button");b.id="again";b.textContent="اقفل الرسالة";
+  b.onclick=()=>{v="";draw();L.hidden=true;$("lock").hidden=false};
+  L.appendChild(b);
+  $("lock").hidden=true; L.hidden=false;
+}
+["1","2","3","4","5","6","7","8","9","","0","del"].forEach(k=>{
+  if(!k){$("pad").appendChild(document.createElement("span"));return}
+  const b=document.createElement("button");b.type="button";
+  b.textContent=k==="del"?"⌫":k; if(k==="del") b.setAttribute("aria-label","مسح");
+  b.onclick=()=>press(k);$("pad").appendChild(b);
+});
+addEventListener("keydown",e=>{if(/^\d$/.test(e.key))press(e.key);else if(e.key==="Backspace")press("del")});
+draw();
+const c=$("sky"),x=c.getContext("2d");
+const stars=Array.from({length:90},()=>[Math.random(),Math.random(),Math.random()*1.4+.3,Math.random()*6]);
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function sky(t){
+  if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}
+  x.clearRect(0,0,c.width,c.height);x.fillStyle="#d9b26a";
+  for(const [a,b,r,p] of stars){x.globalAlpha=.25+.25*Math.sin(t/900+p);x.beginPath();x.arc(a*c.width,b*c.height,r,0,7);x.fill()}
+  if(!still) requestAnimationFrame(sky);
+}
+sky(0);
+</script>
+</body>
+</html>
