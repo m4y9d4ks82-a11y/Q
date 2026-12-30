@@ -17,9 +17,9 @@ main{position:relative;max-width:420px;margin:0 auto;padding-block:20px;padding-
 @keyframes breathe{50%{transform:scale(1.12);filter:brightness(1.2)}}
 h1{font:700 2.3rem 'Aref Ruqaa',Amiri,serif;margin:0}
 p{margin:4px 0;color:var(--mute);font-size:1.15rem}
-#slots{direction:ltr;display:flex;justify-content:center;gap:6px;margin:22px 0 6px}
+#slots{direction:rtl;display:flex;justify-content:center;gap:18px;margin:22px 0 6px}
+#slots div{direction:ltr;display:grid;grid-auto-flow:column;gap:5px}
 #slots span{width:28px;height:40px;border-bottom:2px solid var(--line);font:600 1.5rem system-ui;line-height:40px;color:var(--ink)}
-#slots span:nth-child(2),#slots span:nth-child(4){margin-right:10px}
 #slots span.on{border-color:var(--gold)}
 #msg{min-height:1.8em;color:#ffb4a8}
 #pad{direction:ltr;display:grid;grid-template-columns:repeat(3,72px);justify-content:center;gap:14px 24px;margin-top:10px}
@@ -30,15 +30,33 @@ button:focus-visible{outline:2px solid var(--gold)}
 @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 #letter{margin-top:10px}
 #letter h1{color:var(--gold);margin-bottom:18px}
-#letter p{color:var(--ink);font-size:1.4rem;line-height:2;animation:rise .9s both}
+#letter p{color:var(--ink);font-size:1.4rem;line-height:2}
 #again{width:auto;height:auto;border-radius:99px;padding:8px 26px;margin-top:26px;font:1.1rem Amiri,serif}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+#splash{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;transition:opacity .6s}
+#splash.out{opacity:0}
+#splash svg{width:140px;height:140px;animation:breathe 1.5s ease-in-out infinite}
+#splash h2{font:700 2rem 'Aref Ruqaa',Amiri,serif;margin:0}
+#count{font:600 2rem system-ui;color:var(--gold)}
+#down,#more button{margin-top:22px}
+#down{animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
 </head>
 <body>
 <canvas id="sky"></canvas>
+<div id="splash" dir="rtl" lang="ar">
+  <svg viewBox="0 0 120 120" aria-hidden="true" fill="none">
+    <circle cx="60" cy="60" r="54" stroke="#d9b26a" stroke-width="2"/>
+    <circle cx="60" cy="60" r="47" stroke="#d9b26a" stroke-width="1" stroke-dasharray="2 6"/>
+    <path d="M60 88C35 72 28 60 28 48c0-10 7-17 16-17 7 0 13 4 16 11 3-7 9-11 16-11 9 0 16 7 16 17 0 12-7 24-32 40z" fill="#d9b26a"/>
+    <text x="60" y="62" text-anchor="middle" font-family="'Aref Ruqaa',serif" font-size="18" fill="#3a0d1f">ضحيه</text>
+  </svg>
+  <h2>مستعدة للمفاجأة؟</h2>
+  <div id="count" role="timer">3</div>
+</div>
 <main dir="rtl" lang="ar">
   <div class="orb"></div>
   <section id="lock">
@@ -53,14 +71,25 @@ button:focus-visible{outline:2px solid var(--gold)}
 </main>
 <script>
 // ===== عدّل هنا =====
-const CODES = ["29021429","14290229"]; // 29-02-1429 بالترتيبين
+const CODES = ["14290229"]; // السنة ثم الشهر ثم اليوم
 const TITLE = "إلى محبوبي ضحيه";
 const LINES = ["ضحيه أحبك قوه،","وعسى سنيني كلها معاك يا محبوبي،","والله يديمك لي السنين كلها،","وعسى الله لا يحرمني منك يا محبوبي.","من محبوبك"];
 // ====================
+const MORE = ["والله يا ضحيه من عرفتك ابدت سنيني،","ياجعل سنيني كلها معاك،","ياعسى العام الجديد كله حب وكله سعاده.","ياخي الحمد لله عليك وعلى وجودك.","سنه جديدة ابدتينا فيها، عقبال السنين الجاية،","وتكونين حلالي وجنبي طول الحياة.","محبوبي، أحبك قوة ضحيه.","سويت عشانك هالتطبيق عشان أميزك،","طبعًا انتي مميزه من أول، بس انتي غير غير.","يارب تكون عجبتك الحركة، وأحبك قوة"];
 const $ = id => document.getElementById(id);
-let v = "", busy = false;
-for (let i=0;i<8;i++) $("slots").appendChild(document.createElement("span"));
-function draw(){[...$("slots").children].forEach((s,i)=>{s.textContent=v[i]||"·";s.className=i===v.length?"on":""})}
+let v = "", busy = true;
+let left = 3;
+const tick = setInterval(()=>{
+  if(--left>0){$("count").textContent=left;return}
+  clearInterval(tick); $("splash").classList.add("out"); busy=false;
+  setTimeout(()=>$("splash").remove(),600);
+},1000);
+for (const n of [4,2,2]){
+  const g=document.createElement("div");
+  for(let i=0;i<n;i++) g.appendChild(document.createElement("span"));
+  $("slots").appendChild(g);
+}
+function draw(){[...document.querySelectorAll("#slots span")].forEach((s,i)=>{s.textContent=v[i]||"·";s.className=i===v.length?"on":""})}
 function press(k){
   if(busy || !$("letter").hidden) return;
   $("msg").textContent="";
@@ -83,7 +112,15 @@ function press(k){
 function open_(){
   const L=$("letter"); L.textContent="";
   const h=document.createElement("h1"); h.textContent=TITLE; L.appendChild(h);
-  LINES.forEach((t,i)=>{const p=document.createElement("p");p.textContent=t;p.style.animationDelay=(.4+i*.8)+"s";L.appendChild(p)});
+  LINES.forEach((t,i)=>{const p=document.createElement("p");p.textContent=t;L.appendChild(p)});
+  const d=document.createElement("button");d.id="down";d.type="button";d.textContent="↓";d.setAttribute("aria-label","باقي الرسالة");
+  const more=document.createElement("div");more.id="more";
+  d.onclick=()=>{
+    d.remove();
+    MORE.forEach((t,i)=>{const p=document.createElement("p");p.textContent=t;more.appendChild(p)});
+    more.scrollIntoView({behavior:"smooth"});
+  };
+  L.append(d,more);
   const b=document.createElement("button");b.id="again";b.textContent="اقفل الرسالة";
   b.onclick=()=>{v="";draw();L.hidden=true;$("lock").hidden=false};
   L.appendChild(b);
